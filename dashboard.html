@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meowchi Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0A2E5C; --navy2:#0d3a73; --beige:#C7B18A; --beige-light:#EDE3D3;
+  --charcoal:#333; --off-white:#F8F6F2; --light-gray:#EAEAEA; --white:#fff;
+  --green:#25D366; --red:#e53e3e; --orange:#dd6b20; --yellow:#d69e2e;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--off-white);color:var(--charcoal);font-size:14px;}
+
+/* NAV */
+nav{background:var(--navy);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(10,46,92,0.2);}
+.nav-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:white;}
+.nav-sub{font-size:11px;color:rgba(255,255,255,0.5);margin-top:1px;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-date{font-size:12px;color:var(--beige);font-weight:500;}
+.nbtn{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:white;padding:7px 13px;border-radius:20px;font-size:12px;cursor:pointer;transition:background 0.2s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.nbtn:hover{background:rgba(255,255,255,0.18);}
+.nbtn.primary{background:var(--beige);color:var(--navy);border-color:var(--beige);font-weight:500;}
+.nbtn.primary:hover{background:#d4bc97;}
+
+/* TAB NAV */
+.tab-nav{background:var(--navy);padding:0 20px;display:flex;gap:0;border-top:1px solid rgba(255,255,255,0.08);overflow-x:auto;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tnb{flex-shrink:0;padding:11px 16px;background:none;border:none;color:rgba(255,255,255,0.5);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap;}
+.tnb.active{color:var(--beige);border-bottom-color:var(--beige);}
+
+/* MAIN */
+main{padding:16px 20px;max-width:1100px;margin:0 auto;}
+
+/* DATE TABS */
+.date-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:20px;scrollbar-width:none;}
+.date-tabs::-webkit-scrollbar{display:none;}
+.dtab{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1.5px solid var(--light-gray);background:var(--white);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:center;}
+.dtab.active{background:var(--navy);border-color:var(--navy);color:white;}
+.dtab .dtsub{font-size:10px;color:#999;margin-top:1px;}
+.dtab.active .dtsub{color:rgba(255,255,255,0.6);}
+
+/* SUMMARY CARDS */
+.sgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+@media(min-width:600px){.sgrid{grid-template-columns:repeat(4,1fr);}}
+.scard{background:var(--white);border:1px solid var(--light-gray);border-radius:12px;padding:14px;}
+.scard.navy{background:var(--navy);border-color:var(--navy);}
+.scard.green{background:#f0fff4;border-color:#c6f6d5;}
+.slabel{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#999;margin-bottom:5px;}
+.scard.navy .slabel{color:rgba(255,255,255,0.5);}
+.scard.green .slabel{color:#276749;}
+.sval{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:var(--navy);line-height:1;}
+.scard.navy .sval{color:white;}
+.scard.green .sval{color:#276749;}
+.ssub{font-size:11px;color:#aaa;margin-top:3px;}
+.scard.navy .ssub{color:rgba(255,255,255,0.4);}
+
+/* SLOT BAR */
+.slot-card{background:var(--white);border:1px solid var(--light-gray);border-radius:12px;padding:14px;margin-bottom:20px;}
+.slot-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.slot-lbl{font-size:13px;font-weight:500;color:var(--navy);}
+.slot-num{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--navy);}
+.bar-bg{background:var(--light-gray);border-radius:20px;height:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:20px;background:var(--navy);transition:width 0.5s;}
+.bar-fill.warn{background:var(--orange);}
+.bar-fill.full{background:var(--red);}
+.slot-full-msg{background:#fff5f5;border:1px solid #fed7d7;border-radius:8px;padding:8px 12px;margin-top:8px;font-size:12px;color:var(--red);display:none;}
+
+/* SECTION */
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;margin-top:24px;}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--navy);}
+.sec-badge{background:var(--beige-light);color:var(--navy);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+
+/* PRODUCTION */
+.prod-cat{margin-bottom:18px;}
+.prod-cat-lbl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--beige);font-weight:500;margin-bottom:8px;}
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+@media(min-width:500px){.prod-grid{grid-template-columns:repeat(3,1fr);}}
+@media(min-width:800px){.prod-grid{grid-template-columns:repeat(4,1fr);}}
+.prod-item{background:var(--white);border:1px solid var(--light-gray);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;}
+.prod-name{font-size:13px;color:var(--charcoal);flex:1;line-height:1.3;}
+.prod-qty{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--navy);}
+.prod-unit{font-size:10px;color:#aaa;text-align:right;}
+
+/* OMZET */
+.omzet-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+@media(min-width:600px){.omzet-grid{grid-template-columns:repeat(3,1fr);}}
+.ocard{background:var(--white);border:1px solid var(--light-gray);border-radius:12px;padding:14px;}
+.ocard-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#999;margin-bottom:4px;}
+.ocard-val{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--navy);}
+.ocard-sub{font-size:11px;color:#aaa;margin-top:2px;}
+.ocard.highlight{background:var(--navy);border-color:var(--navy);}
+.ocard.highlight .ocard-label{color:rgba(255,255,255,0.5);}
+.ocard.highlight .ocard-val{color:white;}
+.ocard.highlight .ocard-sub{color:rgba(255,255,255,0.4);}
+
+/* AREA SECTIONS */
+.area-sec{margin-bottom:24px;}
+.area-hdr{background:var(--navy);color:white;border-radius:12px 12px 0 0;padding:11px 16px;display:flex;justify-content:space-between;align-items:center;}
+.area-name{font-size:14px;font-weight:500;}
+.area-cnt{font-size:12px;color:rgba(255,255,255,0.6);}
+.order-cards{border:1px solid var(--light-gray);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;}
+
+/* ORDER CARD */
+.ocard-item{background:var(--white);padding:14px 16px;border-bottom:1px solid var(--light-gray);transition:background 0.2s;}
+.ocard-item:last-child{border-bottom:none;}
+.ocard-item.done{background:#f0fff4;}
+.ocard-item.cancelled{background:#fff5f5;opacity:0.7;}
+.oc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px;}
+.oc-name{font-size:14px;font-weight:500;color:var(--navy);}
+.oc-meta{font-size:12px;color:#888;margin-top:2px;line-height:1.4;}
+.oc-items{font-size:12px;color:var(--charcoal);margin:8px 0;line-height:1.6;}
+.itag{display:inline-block;background:var(--beige-light);color:var(--navy);font-size:11px;padding:2px 8px;border-radius:6px;margin:2px 2px 2px 0;}
+.oc-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.abtn{padding:6px 12px;border-radius:20px;border:1.5px solid var(--light-gray);background:white;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.abtn:hover{border-color:var(--beige);}
+.abtn.done-prod{border-color:#c6f6d5;background:#f0fff4;color:#276749;}
+.abtn.done-del{border-color:#bee3f8;background:#ebf8ff;color:#2b6cb0;}
+.abtn.edit-btn{border-color:var(--beige-light);color:var(--navy);}
+.abtn.edit-btn:hover{background:var(--beige-light);}
+.abtn.cancel-btn{border-color:#fed7d7;color:var(--red);}
+.abtn.cancel-btn:hover{background:#fff5f5;}
+.abtn.wa-btn{border-color:#c6f6d5;color:#276749;}
+.sbadge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;}
+.sb-pp{background:#fff3cd;color:#856404;}
+.sb-dp{background:#d4edda;color:#155724;}
+.sb-delp{background:#cce5ff;color:#004085;}
+.sb-deld{background:#d4edda;color:#155724;}
+.sb-pickup{background:var(--beige-light);color:var(--navy);}
+.sb-cancel{background:#fff5f5;color:var(--red);}
+.maps-link{color:var(--navy);font-size:11px;text-decoration:none;border-bottom:1px dotted var(--beige);}
+.total-tag{font-size:12px;font-weight:600;color:var(--navy);background:var(--beige-light);padding:3px 10px;border-radius:20px;}
+.oc-notes{font-size:12px;color:#888;font-style:italic;margin-top:3px;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:#bbb;}
+.empty .em{font-size:36px;margin-bottom:10px;}
+
+/* LOADING */
+.loading{text-align:center;padding:40px;}
+.spinner{width:28px;height:28px;border:3px solid var(--light-gray);border-top-color:var(--navy);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 10px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* PANEL */
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* ARCHIVE FILTERS */
+.archive-filters{background:var(--white);border:1px solid var(--light-gray);border-radius:12px;padding:16px;margin-bottom:20px;}
+.filter-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+.filter-row:last-child{margin-bottom:0;}
+.finput{padding:8px 12px;border:1.5px solid var(--light-gray);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--charcoal);background:var(--white);flex:1;min-width:120px;}
+.finput:focus{outline:none;border-color:var(--beige);}
+.fbtn{padding:8px 16px;border-radius:8px;border:none;background:var(--navy);color:white;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.fbtn:hover{background:var(--navy2);}
+.fbtn.secondary{background:var(--off-white);color:var(--charcoal);border:1.5px solid var(--light-gray);}
+
+/* MONTHLY SUMMARY */
+.monthly-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+@media(min-width:600px){.monthly-grid{grid-template-columns:repeat(4,1fr);}}
+
+/* LIBUR MANAGEMENT */
+.libur-card{background:var(--white);border:1px solid var(--light-gray);border-radius:12px;padding:16px;margin-bottom:16px;}
+.libur-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--light-gray);}
+.libur-item:last-child{border-bottom:none;}
+.libur-name{font-size:13px;font-weight:500;color:var(--navy);}
+.libur-dates{font-size:12px;color:#888;margin-top:2px;}
+.del-libur-btn{padding:5px 12px;border-radius:20px;border:1.5px solid #fed7d7;background:white;color:var(--red);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.del-libur-btn:hover{background:#fff5f5;}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--white);border-radius:16px;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.2);animation:mIn 0.25s cubic-bezier(.4,0,.2,1);}
+@keyframes mIn{from{opacity:0;transform:scale(0.95) translateY(8px)}to{opacity:1;transform:none}}
+.mhdr{padding:18px 20px 0;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.mtitle{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--navy);}
+.mclose{width:30px;height:30px;border-radius:50%;border:none;background:var(--light-gray);cursor:pointer;font-size:15px;}
+.mbody{padding:0 20px;}
+.mfooter{padding:16px 20px;display:flex;gap:10px;}
+.mfg{margin-bottom:14px;}
+.mlabel{display:block;font-size:11px;font-weight:500;letter-spacing:0.5px;text-transform:uppercase;color:var(--navy);margin-bottom:5px;}
+.minput,.mselect,.mtextarea{width:100%;padding:10px 12px;border:1.5px solid var(--light-gray);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--charcoal);background:var(--white);}
+.minput:focus,.mselect:focus,.mtextarea:focus{outline:none;border-color:var(--beige);}
+.mtextarea{height:70px;resize:vertical;}
+.mcbtn{flex:1;padding:11px;border-radius:8px;border:1.5px solid var(--light-gray);background:white;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;color:var(--charcoal);}
+.msbtn{flex:2;padding:11px;background:var(--navy);border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;color:white;}
+.msbtn:hover{background:var(--navy2);}
+.msbtn.danger{background:var(--red);}
+.msbtn.danger:hover{background:#c53030;}
+
+/* CONFIRM MODAL */
+.confirm-box{max-width:380px;}
+.confirm-msg{font-size:14px;color:var(--charcoal);line-height:1.6;margin-bottom:4px;}
+.confirm-sub{font-size:12px;color:#aaa;}
+
+/* PRINT */
+.print-btn{padding:5px 11px;border-radius:20px;border:1.5px solid var(--beige-light);background:white;color:var(--navy);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.print-btn:hover{background:var(--beige-light);}
+.print-area-btn{padding:5px 11px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:white;font-family:'DM Sans',sans-serif;font-size:12px;cursor:pointer;transition:all 0.2s;}
+.print-area-btn:hover{background:rgba(255,255,255,0.2);}
+.bt-status{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);}
+.bt-dot{width:7px;height:7px;border-radius:50%;background:#aaa;}
+.bt-dot.connected{background:#25D366;}
+.bt-dot.connecting{background:var(--yellow);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.pq-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--light-gray);font-size:13px;}
+.pq-item:last-child{border-bottom:none;}
+.pq-status{font-size:11px;padding:2px 8px;border-radius:20px;}
+.pq-wait{background:#fff3cd;color:#856404;}
+.pq-printing{background:#cce5ff;color:#004085;}
+.pq-done{background:#d4edda;color:#155724;}
+.pq-fail{background:#fff5f5;color:var(--red);}
+.pq-progress{height:4px;background:var(--light-gray);border-radius:4px;margin-top:12px;overflow:hidden;}
+.pq-bar{height:100%;background:var(--navy);border-radius:4px;transition:width 0.4s;}
+
+/* CART ROWS in form */
+.cart-row-form{display:flex;gap:8px;align-items:center;margin-bottom:8px;}
+.cart-row-form select,.cart-row-form input{flex:1;padding:8px 10px;border:1.5px solid var(--light-gray);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;}
+.cart-row-form .rm-btn{width:28px;height:28px;border-radius:50%;border:1.5px solid #fed7d7;background:white;color:var(--red);cursor:pointer;font-size:14px;flex-shrink:0;}
+.add-item-btn{width:100%;padding:8px;border:1.5px dashed var(--light-gray);background:var(--off-white);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:#888;margin-top:4px;}
+.add-item-btn:hover{border-color:var(--beige);color:var(--navy);}
+</style>
+</head>
+<body>
+
+<nav>
+  <div>
+    <div class="nav-title">🐱 Meowchi Dashboard</div>
+    <div class="nav-sub">Kitchen & Driver Operations</div>
+  </div>
+  <div class="nav-right">
+    <span class="nav-date" id="nav-date"></span>
+    <span class="bt-status" id="bt-status"><span class="bt-dot" id="bt-dot"></span><span id="bt-label">Printer</span></span>
+    <button class="nbtn" onclick="connectPrinter()" id="bt-btn">🖨️ Connect</button>
+    <button class="nbtn" id="survey-nav-btn" onclick="openSurveyPanel()" style="display:none">📋 Kirim Survey</button>
+    <button class="nbtn" onclick="loadAll()">↻ Refresh</button>
+    <button class="nbtn primary" onclick="openAddOrder()">+ Input Order</button>
+  </div>
+</nav>
+
+<div class="tab-nav">
+  <button class="tnb active" onclick="switchPanel('ringkasan',this)">📊 Ringkasan</button>
+  <button class="tnb" onclick="switchPanel('produksi',this)">👨‍🍳 Produksi</button>
+  <button class="tnb" onclick="switchPanel('omzet',this)">💰 Omzet</button>
+  <button class="tnb" onclick="switchPanel('delivery',this)">🚚 Delivery</button>
+  <button class="tnb" onclick="switchPanel('pickup',this)">🏠 Pickup</button>
+  <button class="tnb" onclick="switchPanel('semua',this)">📋 Semua</button>
+  <button class="tnb" onclick="switchPanel('archive',this)">🗂️ Archive</button>
+  <button class="tnb" onclick="switchPanel('libur',this)">📅 Libur</button>
+  <button class="tnb" onclick="switchPanel('survey',this)" id="survey-tab">📋 Survey</button>
+</div>
+
+<main>
+  <div class="date-tabs" id="date-tabs"></div>
+
+  <!-- RINGKASAN -->
+  <div class="panel active" id="panel-ringkasan">
+    <div class="sgrid" id="summary-grid"><div class="loading"><div class="spinner"></div></div></div>
+    <div class="slot-card" id="slot-card" style="display:none">
+      <div class="slot-hdr"><span class="slot-lbl">🚚 Kapasitas Delivery</span><span class="slot-num" id="slot-count">0/40</span></div>
+      <div class="bar-bg"><div class="bar-fill" id="slot-bar" style="width:0%"></div></div>
+      <div class="slot-full-msg" id="slot-full">⚠️ Slot delivery penuh! Pesanan baru ke hari berikutnya.</div>
+    </div>
+  </div>
+
+  <!-- PRODUKSI -->
+  <div class="panel" id="panel-produksi">
+    <div class="sec-hdr"><span class="sec-title">Rekap Produksi</span><span class="sec-badge" id="prod-badge">-</span></div>
+    <div id="prod-content"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- OMZET -->
+  <div class="panel" id="panel-omzet">
+    <div class="sec-hdr"><span class="sec-title">Omzet Harian</span><span class="sec-badge" id="omzet-date-badge">-</span></div>
+    <div id="omzet-content"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- DELIVERY -->
+  <div class="panel" id="panel-delivery">
+    <div class="sec-hdr">
+      <span class="sec-title">Delivery per Area</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="sec-badge" id="delivery-badge">-</span>
+        <button class="print-btn" onclick="printAll('delivery')">🖨️ Print Semua</button>
+      </div>
+    </div>
+    <div id="delivery-content"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- PICKUP -->
+  <div class="panel" id="panel-pickup">
+    <div class="sec-hdr"><span class="sec-title">Self Pickup</span><span class="sec-badge" id="pickup-badge">-</span></div>
+    <div id="pickup-content"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- SEMUA -->
+  <div class="panel" id="panel-semua">
+    <div class="sec-hdr">
+      <span class="sec-title">Semua Pesanan</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="sec-badge" id="semua-badge">-</span>
+        <button class="print-btn" onclick="printAll('all')">🖨️ Print Semua</button>
+      </div>
+    </div>
+    <div id="semua-content"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- ARCHIVE -->
+  <div class="panel" id="panel-archive">
+    <div class="sec-hdr"><span class="sec-title">Archive Pesanan</span></div>
+    <div class="archive-filters">
+      <div class="filter-row">
+        <input type="date" class="finput" id="arc-from" placeholder="Dari tanggal">
+        <input type="date" class="finput" id="arc-to" placeholder="Sampai tanggal">
+        <input type="text" class="finput" id="arc-search" placeholder="Cari nama customer...">
+      </div>
+      <div class="filter-row">
+        <select class="finput" id="arc-month" style="max-width:180px">
+          <option value="">— Filter bulan —</option>
+        </select>
+        <button class="fbtn" onclick="loadArchive()">🔍 Cari</button>
+        <button class="fbtn secondary" onclick="resetArchive()">Reset</button>
+      </div>
+    </div>
+    <div id="arc-monthly-summary" style="display:none;margin-bottom:20px;"></div>
+    <div id="archive-content"><div class="empty"><div class="em">🗂️</div>Gunakan filter di atas untuk mencari pesanan</div></div>
+  </div>
+
+  <!-- LIBUR -->
+  <div class="panel" id="panel-libur">
+    <div class="sec-hdr"><span class="sec-title">Manajemen Hari Libur</span><button class="nbtn primary" onclick="openAddLibur()">+ Tambah Libur</button></div>
+    <p style="font-size:13px;color:#888;margin-bottom:16px;">Jumat & Sabtu sudah otomatis libur. Tambahkan tanggal libur khusus di sini (lebaran, libur mendadak, dll).</p>
+    <div id="libur-list"><div class="loading"><div class="spinner"></div></div></div>
+  </div>
+
+  <!-- SURVEY PANEL -->
+  <div class="panel" id="panel-survey">
+    <div class="sec-hdr">
+      <span class="sec-title">Kirim Survey ke Customer</span>
+      <span class="sec-badge" id="survey-badge">-</span>
+    </div>
+    <div id="survey-night-banner" style="display:none;background:#fff3cd;border:1px solid #ffc107;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;color:#856404;">
+      🌙 Sudah jam 21.00 — waktunya kirim survey ke customer hari ini!
+    </div>
+    <p style="font-size:13px;color:#888;margin-bottom:20px;line-height:1.6;">
+      Klik tombol di bawah untuk kirim link survey satu per satu ke semua customer hari ini yang punya nomor WA.
+      WhatsApp akan terbuka otomatis dengan pesan yang sudah terformat.
+    </p>
+    <div id="survey-list"><div class="empty"><div class="em">📋</div>Pilih tanggal di atas untuk melihat daftar customer</div></div>
+  </div>
+</main>
+
+<!-- ── MODALS ── -->
+
+<!-- ADD/EDIT ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal-box">
+    <div class="mhdr">
+      <div class="mtitle" id="order-modal-title">Input Order Manual</div>
+      <button class="mclose" onclick="closeModal('order-modal')">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="mfg"><label class="mlabel">Nama Pemesan *</label><input class="minput" id="m-name" placeholder="Nama customer"></div>
+      <div class="mfg"><label class="mlabel">Tanggal Pengiriman *</label><input type="date" class="minput" id="m-date"></div>
+      <div class="mfg">
+        <label class="mlabel">Metode *</label>
+        <select class="mselect" id="m-method" onchange="onMethodChange()">
+          <option value="delivery">🚚 Delivery</option>
+          <option value="pickup">🏠 Self Pickup</option>
+        </select>
+      </div>
+      <div id="m-delivery-fields">
+        <div class="mfg"><label class="mlabel">Area</label>
+          <select class="mselect" id="m-area" onchange="calcTotal()">
+            <option value="">— Pilih area —</option>
+            <option value="Asyir|10">Asyir (+10 LE)</option>
+            <option value="Sabi'|20">Mahkamah – Sabi' (+20 LE)</option>
+            <option value="Gamaliya – Buuts|25">Gamaliya – Buuts (+25 LE)</option>
+            <option value="Darb Ahmar – Aslan|30">Darb Ahmar – Aslan (+30 LE)</option>
+          </select>
+        </div>
+        <div class="mfg"><label class="mlabel">Alamat</label><input class="minput" id="m-address" placeholder="Alamat lengkap"></div>
+        <div class="mfg"><label class="mlabel">Link Maps</label><input class="minput" id="m-maps" placeholder="https://maps.app.goo.gl/..."></div>
+      </div>
+      <div class="mfg"><label class="mlabel">Penerima</label>
+        <select class="mselect" id="m-recv-type" onchange="onRecvChange()">
+          <option value="self">Untuk diri sendiri</option>
+          <option value="other">Untuk orang lain</option>
+        </select>
+      </div>
+      <div id="m-recv-fields" style="display:none">
+        <div class="mfg"><label class="mlabel">Nama Penerima</label><input class="minput" id="m-recv-name" placeholder="Nama penerima"></div>
+        <div class="mfg"><label class="mlabel">WA Penerima</label><input class="minput" id="m-recv-wa" placeholder="08xxxxxxxxx"></div>
+      </div>
+      <div class="mfg">
+        <label class="mlabel">Item Pesanan *</label>
+        <div id="m-items-list"></div>
+        <button class="add-item-btn" onclick="addItemRow()">+ Tambah Item</button>
+      </div>
+      <div class="mfg" style="background:var(--beige-light);border-radius:8px;padding:12px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Subtotal</span><span id="m-subtotal">0 LE</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Ongkir</span><span id="m-ongkir">0 LE</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600;color:var(--navy);border-top:1px solid #d8ccb8;padding-top:8px;margin-top:4px"><span>Total</span><span id="m-total">0 LE</span></div>
+      </div>
+      <div class="mfg"><label class="mlabel">Catatan</label><textarea class="mtextarea" id="m-notes" placeholder="Catatan tambahan..."></textarea></div>
+    </div>
+    <div class="mfooter">
+      <button class="mcbtn" onclick="closeModal('order-modal')">Batal</button>
+      <button class="msbtn" id="order-modal-save" onclick="saveOrder()">Simpan Pesanan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-box confirm-box">
+    <div class="mhdr">
+      <div class="mtitle" id="confirm-title">Konfirmasi</div>
+      <button class="mclose" onclick="closeModal('confirm-modal')">✕</button>
+    </div>
+    <div class="mbody" style="padding-bottom:4px">
+      <p class="confirm-msg" id="confirm-msg"></p>
+      <p class="confirm-sub" id="confirm-sub"></p>
+    </div>
+    <div class="mfooter">
+      <button class="mcbtn" onclick="closeModal('confirm-modal')">Tidak</button>
+      <button class="msbtn danger" id="confirm-action-btn">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD LIBUR MODAL -->
+<div class="modal-overlay" id="libur-modal">
+  <div class="modal-box" style="max-width:400px">
+    <div class="mhdr">
+      <div class="mtitle">Tambah Hari Libur</div>
+      <button class="mclose" onclick="closeModal('libur-modal')">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="mfg"><label class="mlabel">Nama / Keterangan</label><input class="minput" id="l-name" placeholder="Contoh: Libur Idul Fitri"></div>
+      <div class="mfg"><label class="mlabel">Tanggal Mulai *</label><input type="date" class="minput" id="l-start"></div>
+      <div class="mfg"><label class="mlabel">Tanggal Selesai <span style="color:#aaa;font-size:11px;text-transform:none">(sama jika 1 hari)</span></label><input type="date" class="minput" id="l-end"></div>
+    </div>
+    <div class="mfooter">
+      <button class="mcbtn" onclick="closeModal('libur-modal')">Batal</button>
+      <button class="msbtn" onclick="saveLibur()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUPA_URL = 'https://uhwwfyikassoxdvhrdnb.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVod3dmeWlrYXNzb3hkdmhyZG5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE2MzY2MDIsImV4cCI6MjA5NzIxMjYwMn0.a-fIRN729Q_B7ZmVBZIZzoFiGKrCEVG2k30wnF74B8M';
+
+const AREAS = ['Asyir',"Sabi'",'Gamaliya – Buuts','Darb Ahmar – Aslan'];
+const MENU_CATS = {
+  'Mochi Cream':['Tiramisu Mochi Cream','Durian Mochi Cream','Blueberry Mochi Cream','Chocolate Mochi Cream','Oreo Mochi Cream'],
+  'Mochi Bites':['Chocoreo Mochi Bites','Blueberry Mochi Bites','Vanilla Mochi Bites','Durian Mochi Bites','Mix Bites'],
+  'Dimsum':['Dimsum Original','Dimsum Mentai','Dimsum Katsuobushi','Dimsum Cheese','Dimsum Mix','Party Box (16 pcs)','Family Box (26 pcs)'],
+  'Mentai Rice':['Mentai Rice Crabstick','Mentai Rice Chicken Strip','Mentai Rice Smoked Beef','Mentai Rice Tuna'],
+  'Bundle':['Paket Nyam-Nyam','Paket Meowlicious']
+};
+const ALL_MENUS = [
+  {name:'Tiramisu Mochi Cream',variants:['Whipped Cream|40','Cheese Cream|48']},
+  {name:'Durian Mochi Cream',variants:['Whipped Cream|40','Cheese Cream|48']},
+  {name:'Blueberry Mochi Cream',variants:['Whipped Cream|40','Cheese Cream|48']},
+  {name:'Chocolate Mochi Cream',variants:['Whipped Cream|40','Cheese Cream|48']},
+  {name:'Oreo Mochi Cream',variants:['Whipped Cream|40','Cheese Cream|48']},
+  {name:'Chocoreo Mochi Bites',variants:['9 pcs|69','12 pcs|79']},
+  {name:'Blueberry Mochi Bites',variants:['9 pcs|69','12 pcs|79']},
+  {name:'Vanilla Mochi Bites',variants:['9 pcs|69','12 pcs|79']},
+  {name:'Durian Mochi Bites',variants:['9 pcs|69','12 pcs|79']},
+  {name:'Mix Bites',variants:['9 pcs|69','12 pcs|79']},
+  {name:'Dimsum Original',variants:['4 pcs|75','6 pcs|100']},
+  {name:'Dimsum Mentai',variants:['4 pcs|85','6 pcs|115']},
+  {name:'Dimsum Katsuobushi',variants:['4 pcs|90','6 pcs|115']},
+  {name:'Dimsum Cheese',variants:['4 pcs|90','6 pcs|120']},
+  {name:'Dimsum Mix',variants:['4 pcs|90','6 pcs|120']},
+  {name:'Party Box (16 pcs)',variants:['|310']},
+  {name:'Family Box (26 pcs)',variants:['|485']},
+  {name:'Mentai Rice Crabstick',variants:['|70']},
+  {name:'Mentai Rice Chicken Strip',variants:['|85']},
+  {name:'Mentai Rice Smoked Beef',variants:['|85']},
+  {name:'Mentai Rice Tuna',variants:['|85']},
+  {name:'Paket Nyam-Nyam',variants:['|120']},
+  {name:'Paket Meowlicious',variants:['|230']},
+];
+
+let allOrders = [];
+let selectedDate = '';
+let editingOrderId = null;
+let confirmCallback = null;
+
+// ── INIT ──
+function init() {
+  document.getElementById('nav-date').textContent = formatDisplayDate(new Date());
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('m-date').value = today;
+  populateMonthFilter();
+  loadAll();
+  loadLibur();
+}
+
+async function loadAll() {
+  try {
+    const res = await fetch(`${SUPA_URL}/rest/v1/orders?select=*&order=created_at.asc`, {
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`}
+    });
+    allOrders = await res.json();
+    if (!Array.isArray(allOrders)) allOrders = [];
+    buildDateTabs();
+    renderAll();
+  } catch(e) {
+    console.error(e);
+    document.getElementById('summary-grid').innerHTML = '<div style="color:var(--red);padding:20px">⚠️ Gagal memuat. Cek koneksi.</div>';
+  }
+}
+
+// ── DATE TABS ──
+function buildDateTabs() {
+  const dates = [...new Set(allOrders.filter(o=>o.status_delivery!=='cancelled').map(o=>o.delivery_date))].sort();
+  const today = new Date().toISOString().split('T')[0];
+  if (!selectedDate || !dates.includes(selectedDate)) {
+    selectedDate = dates.includes(today) ? today : (dates[0] || today);
+  }
+  const container = document.getElementById('date-tabs');
+  if (dates.length === 0) { container.innerHTML = '<div style="font-size:13px;color:#aaa;padding:8px 0">Belum ada pesanan aktif</div>'; return; }
+  const days=['Min','Sen','Sel','Rab','Kam','Jum','Sab'];
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  container.innerHTML = dates.map(d => {
+    const dt = new Date(d+'T00:00:00');
+    const cnt = allOrders.filter(o=>o.delivery_date===d&&o.status_delivery!=='cancelled').length;
+    return `<div class="dtab ${d===selectedDate?'active':''}" onclick="selectDate('${d}',this)">
+      <div>${dt.getDate()} ${months[dt.getMonth()]}</div>
+      <div class="dtsub">${days[dt.getDay()]} · ${cnt}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectDate(date, el) {
+  selectedDate = date;
+  document.querySelectorAll('.dtab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderAll();
+}
+
+function getFiltered() {
+  return allOrders.filter(o => o.delivery_date === selectedDate && o.status_delivery !== 'cancelled');
+}
+
+// ── RENDER ALL ──
+function renderAll() {
+  renderRingkasan();
+  renderProduksi();
+  renderOmzet();
+  renderDelivery();
+  renderPickup();
+  renderSemua();
+  renderSurvey();
+}
+
+// ── RINGKASAN ──
+function renderRingkasan() {
+  const orders = getFiltered();
+  const delivery = orders.filter(o=>o.method==='delivery');
+  const pickup = orders.filter(o=>o.method==='pickup');
+  document.getElementById('summary-grid').innerHTML = `
+    <div class="scard navy"><div class="slabel">Total Pesanan</div><div class="sval">${orders.length}</div><div class="ssub">${selectedDate?fShort(selectedDate):''}</div></div>
+    <div class="scard"><div class="slabel">Delivery</div><div class="sval">${delivery.length}</div><div class="ssub">${delivery.length} alamat</div></div>
+    <div class="scard"><div class="slabel">Self Pickup</div><div class="sval">${pickup.length}</div><div class="ssub">di House of Meowchi</div></div>
+    <div class="scard green"><div class="slabel">Total Item</div><div class="sval">${orders.reduce((s,o)=>s+(o.items||[]).reduce((ss,i)=>ss+i.qty,0),0)}</div><div class="ssub">semua kategori</div></div>
+  `;
+  const sc = document.getElementById('slot-card');
+  sc.style.display = 'block';
+  const pct = Math.min((delivery.length/40)*100,100);
+  document.getElementById('slot-count').textContent = `${delivery.length} / 40`;
+  const bar = document.getElementById('slot-bar');
+  bar.style.width = pct+'%';
+  bar.className = 'bar-fill' + (pct>=100?' full':pct>=75?' warn':'');
+  document.getElementById('slot-full').style.display = delivery.length>=40?'block':'none';
+}
+
+// ── PRODUKSI ──
+function renderProduksi() {
+  const orders = getFiltered();
+  if (!orders.length) { document.getElementById('prod-content').innerHTML = '<div class="empty"><div class="em">📭</div>Tidak ada pesanan</div>'; document.getElementById('prod-badge').textContent='0'; return; }
+  const counts = {};
+  orders.forEach(o => (o.items||[]).forEach(item => {
+    const key = item.name + (item.variant ? ` (${item.variant})` : '');
+    counts[key] = (counts[key]||0) + item.qty;
+  }));
+  document.getElementById('prod-badge').textContent = Object.keys(counts).length + ' jenis';
+  let html = '';
+  Object.entries(MENU_CATS).forEach(([cat, items]) => {
+    const catItems = Object.entries(counts).filter(([k]) => items.some(m=>k.startsWith(m)));
+    if (!catItems.length) return;
+    html += `<div class="prod-cat"><div class="prod-cat-lbl">${cat}</div><div class="prod-grid">`;
+    catItems.forEach(([k,qty]) => {
+      html += `<div class="prod-item"><div class="prod-name">${k}</div><div style="text-align:right"><div class="prod-qty">${qty}</div><div class="prod-unit">porsi</div></div></div>`;
+    });
+    html += `</div></div>`;
+  });
+  document.getElementById('prod-content').innerHTML = html || '<div class="empty"><div class="em">📭</div>Tidak ada item</div>';
+}
+
+// ── OMZET ──
+function renderOmzet() {
+  const orders = getFiltered();
+  document.getElementById('omzet-date-badge').textContent = selectedDate ? fShort(selectedDate) : '-';
+  if (!orders.length) { document.getElementById('omzet-content').innerHTML = '<div class="empty"><div class="em">💰</div>Belum ada pesanan</div>'; return; }
+
+  const totalOmzet = orders.reduce((s,o)=>s+o.total,0);
+  const totalOngkir = orders.reduce((s,o)=>s+(o.delivery_fee||0),0);
+  const avgOrder = Math.round(totalOmzet/orders.length);
+
+  // Per category
+  const catOmzet = {};
+  orders.forEach(o => (o.items||[]).forEach(item => {
+    let cat = 'Lainnya';
+    for (const [c,items] of Object.entries(MENU_CATS)) { if (items.some(m=>item.name.startsWith(m))) { cat=c; break; } }
+    catOmzet[cat] = (catOmzet[cat]||0) + item.price * item.qty;
+  }));
+  catOmzet['Delivery Fee'] = totalOngkir;
+
+  let html = `<div class="omzet-grid">
+    <div class="ocard highlight"><div class="ocard-label">Total Omzet</div><div class="ocard-val">${totalOmzet} LE</div><div class="ocard-sub">${orders.length} order</div></div>
+    <div class="ocard"><div class="ocard-label">Rata-rata/Order</div><div class="ocard-val">${avgOrder} LE</div><div class="ocard-sub">per pesanan</div></div>
+    <div class="ocard"><div class="ocard-label">Delivery Fee</div><div class="ocard-val">${totalOngkir} LE</div><div class="ocard-sub">${orders.filter(o=>o.method==='delivery').length} alamat</div></div>
+  </div>
+  <div class="sec-hdr" style="margin-top:0"><span class="sec-title" style="font-size:18px">Breakdown per Kategori</span></div>
+  <div class="omzet-grid">`;
+  const sorted = Object.entries(catOmzet).sort((a,b)=>b[1]-a[1]);
+  sorted.forEach(([cat,val]) => {
+    const pct = Math.round((val/totalOmzet)*100);
+    html += `<div class="ocard"><div class="ocard-label">${cat}</div><div class="ocard-val">${val} LE</div><div class="ocard-sub">${pct}% dari total</div></div>`;
+  });
+  html += `</div>`;
+  document.getElementById('omzet-content').innerHTML = html;
+}
+
+// ── DELIVERY ──
+function renderDelivery() {
+  const orders = getFiltered().filter(o=>o.method==='delivery');
+  document.getElementById('delivery-badge').textContent = orders.length + ' alamat';
+  if (!orders.length) { document.getElementById('delivery-content').innerHTML = '<div class="empty"><div class="em">🚚</div>Tidak ada delivery</div>'; return; }
+  let html = '';
+  AREAS.forEach(area => {
+    const ao = orders.filter(o=>o.area===area);
+    if (!ao.length) return;
+    html += `<div class="area-sec"><div class="area-hdr" style="display:flex;justify-content:space-between;align-items:center"><div><span class="area-name">📍 ${area}</span><span style="margin-left:10px;font-size:12px;color:rgba(255,255,255,0.6)">${ao.length} alamat</span></div><button class="print-area-btn" onclick="printArea('${area}')">🖨️ Print Area Ini</button></div><div class="order-cards">${ao.map(o=>buildCard(o)).join('')}</div></div>`;
+  });
+  const unk = orders.filter(o=>!AREAS.includes(o.area));
+  if (unk.length) html += `<div class="area-sec"><div class="area-hdr"><span class="area-name">📍 Area Lain</span><span class="area-cnt">${unk.length}</span></div><div class="order-cards">${unk.map(o=>buildCard(o)).join('')}</div></div>`;
+  document.getElementById('delivery-content').innerHTML = html;
+}
+
+// ── PICKUP ──
+function renderPickup() {
+  const orders = getFiltered().filter(o=>o.method==='pickup');
+  document.getElementById('pickup-badge').textContent = orders.length + ' pesanan';
+  if (!orders.length) { document.getElementById('pickup-content').innerHTML = '<div class="empty"><div class="em">🏠</div>Tidak ada pickup</div>'; return; }
+  document.getElementById('pickup-content').innerHTML = `<div class="order-cards" style="border:1px solid var(--light-gray);border-radius:12px;overflow:hidden">${orders.map(o=>buildCard(o)).join('')}</div>`;
+}
+
+// ── SEMUA ──
+function renderSemua() {
+  const orders = getFiltered();
+  document.getElementById('semua-badge').textContent = orders.length;
+  if (!orders.length) { document.getElementById('semua-content').innerHTML = '<div class="empty"><div class="em">📭</div>Tidak ada pesanan</div>'; return; }
+  document.getElementById('semua-content').innerHTML = `<div class="order-cards" style="border:1px solid var(--light-gray);border-radius:12px;overflow:hidden">${orders.map(o=>buildCard(o)).join('')}</div>`;
+}
+
+// ── BUILD ORDER CARD ──
+function buildCard(o) {
+  const isPP = o.status_production==='done';
+  const isDD = o.status_delivery==='done';
+  const isCancelled = o.status_delivery==='cancelled';
+  const itemsHtml = (o.items||[]).map(i=>`<span class="itag">${i.name}${i.variant?' ('+i.variant+')':''} ×${i.qty}</span>`).join('');
+  const prodBadge = `<span class="sbadge ${isPP?'sb-dp':'sb-pp'}">${isPP?'✓ Diproduksi':'⏳ Belum Produksi'}</span>`;
+  const delBadge = isCancelled
+    ? `<span class="sbadge sb-cancel">✕ Dibatalkan</span>`
+    : o.method==='delivery'
+      ? `<span class="sbadge ${isDD?'sb-deld':'sb-delp'}">${isDD?'✓ Dikirim':'⏳ Belum Kirim'}</span>`
+      : `<span class="sbadge ${isDD?'sb-dp':'sb-pickup'}">${isDD?'✓ Diambil':'⏳ Belum Ambil'}</span>`;
+
+  const prodBtn = isCancelled ? '' : `<button class="abtn ${isPP?'done-prod':''}" onclick="updateStatus('${o.id}','production','${isPP?'pending':'done'}')">${isPP?'✓ Produksi':'☐ Tandai Diproduksi'}</button>`;
+  const delBtn = isCancelled ? '' : `<button class="abtn ${isDD?'done-del':''}" onclick="updateStatus('${o.id}','delivery','${isDD?'pending':'done'}')">${o.method==='delivery'?(isDD?'✓ Dikirim':'☐ Tandai Dikirim'):(isDD?'✓ Diambil':'☐ Tandai Diambil')}</button>`;
+  const printBtn = `<button class="abtn print-btn" onclick="printSingle('${o.id}')">🖨️ Print</button>`;
+  const editBtn = `<button class="abtn edit-btn" onclick="openEditOrder('${o.id}')">✏️ Edit</button>`;
+  const cancelBtn = isCancelled ? '' : `<button class="abtn cancel-btn" onclick="confirmCancel('${o.id}','${esc(o.customer_name)}')">✕ Cancel</button>`;
+  const mapsBtn = o.maps_link ? `<a href="${o.maps_link}" target="_blank" class="maps-link">🗺️ Buka Maps</a>` : '';
+  const recipientInfo = o.recipient_name ? `<br>🎁 Penerima: ${o.recipient_name}${o.recipient_wa?' ('+o.recipient_wa+')':''}` : '';
+
+  return `<div class="ocard-item ${isCancelled?'cancelled':isDD&&isPP?'done':''}" id="card-${o.id}">
+    <div class="oc-top">
+      <div>
+        <div class="oc-name">${o.customer_name}</div>
+        <div class="oc-meta">
+          ${o.method==='delivery'?`📍 ${o.area||'-'} · ${o.address||''}${mapsBtn?'<br>'+mapsBtn:''}`:'🏠 Self Pickup'+(o.pickup_time?' · '+o.pickup_time:'')}
+          ${recipientInfo}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${prodBadge}${delBadge}</div>
+    </div>
+    <div class="oc-items">${itemsHtml}</div>
+    ${o.notes?`<div class="oc-notes">📝 ${o.notes}</div>`:''}
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+      <span class="total-tag">Total: ${o.total} LE</span>
+      <span style="font-size:11px;color:#bbb">${fTime(o.created_at)}</span>
+    </div>
+    <div class="oc-actions">${printBtn}${prodBtn}${delBtn}${editBtn}${cancelBtn}</div>
+  </div>`;
+}
+
+// ── STATUS UPDATE ──
+async function updateStatus(id, type, newStatus) {
+  const field = type==='production' ? 'status_production' : 'status_delivery';
+  const res = await fetch(`${SUPA_URL}/rest/v1/orders?id=eq.${id}`, {
+    method:'PATCH',
+    headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body: JSON.stringify({[field]:newStatus})
+  });
+  if (res.ok) { const o = allOrders.find(x=>x.id===id); if(o) o[field]=newStatus; renderAll(); }
+}
+
+// ── CANCEL ORDER ──
+function confirmCancel(id, name) {
+  document.getElementById('confirm-title').textContent = 'Batalkan Pesanan';
+  document.getElementById('confirm-msg').textContent = `Yakin ingin membatalkan pesanan dari ${name}?`;
+  document.getElementById('confirm-sub').textContent = 'Pesanan yang dibatalkan tidak bisa dikembalikan.';
+  confirmCallback = async () => {
+    await fetch(`${SUPA_URL}/rest/v1/orders?id=eq.${id}`, {
+      method:'PATCH',
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},
+      body: JSON.stringify({status_delivery:'cancelled'})
+    });
+    const o = allOrders.find(x=>x.id===id);
+    if(o) o.status_delivery='cancelled';
+    closeModal('confirm-modal');
+    buildDateTabs();
+    renderAll();
+  };
+  document.getElementById('confirm-action-btn').onclick = confirmCallback;
+  openModal('confirm-modal');
+}
+
+// ── ADD ORDER MODAL ──
+function openAddOrder() {
+  editingOrderId = null;
+  document.getElementById('order-modal-title').textContent = 'Input Order Manual';
+  document.getElementById('order-modal-save').textContent = 'Simpan Pesanan';
+  document.getElementById('m-name').value='';
+  document.getElementById('m-date').value=selectedDate||new Date().toISOString().split('T')[0];
+  document.getElementById('m-method').value='delivery';
+  document.getElementById('m-area').value='';
+  document.getElementById('m-address').value='';
+  document.getElementById('m-maps').value='';
+  document.getElementById('m-recv-type').value='self';
+  document.getElementById('m-recv-name').value='';
+  document.getElementById('m-recv-wa').value='';
+  document.getElementById('m-notes').value='';
+  document.getElementById('m-delivery-fields').style.display='block';
+  document.getElementById('m-recv-fields').style.display='none';
+  document.getElementById('m-items-list').innerHTML='';
+  addItemRow();
+  calcTotal();
+  openModal('order-modal');
+}
+
+function openEditOrder(id) {
+  const o = allOrders.find(x=>x.id===id);
+  if(!o) return;
+  editingOrderId = id;
+  document.getElementById('order-modal-title').textContent = 'Edit Pesanan';
+  document.getElementById('order-modal-save').textContent = 'Update Pesanan';
+  document.getElementById('m-name').value = o.customer_name||'';
+  document.getElementById('m-date').value = o.delivery_date||'';
+  document.getElementById('m-method').value = o.method||'delivery';
+  document.getElementById('m-area').value = o.area ? (AREAS.includes(o.area) ? `${o.area}|${getAreaFee(o.area)}` : '') : '';
+  document.getElementById('m-address').value = o.address||'';
+  document.getElementById('m-maps').value = o.maps_link||'';
+  document.getElementById('m-recv-type').value = o.recipient_name ? 'other' : 'self';
+  document.getElementById('m-recv-name').value = o.recipient_name||'';
+  document.getElementById('m-recv-wa').value = o.recipient_wa||'';
+  document.getElementById('m-notes').value = o.notes||'';
+  document.getElementById('m-delivery-fields').style.display = o.method==='pickup'?'none':'block';
+  document.getElementById('m-recv-fields').style.display = o.recipient_name?'block':'none';
+  // Rebuild items
+  document.getElementById('m-items-list').innerHTML='';
+  (o.items||[]).forEach(item => addItemRow(item));
+  calcTotal();
+  openModal('order-modal');
+}
+
+function getAreaFee(area) {
+  const map = {'Asyir':10,"Sabi'":20,'Gamaliya – Buuts':25,'Darb Ahmar – Aslan':30};
+  return map[area]||0;
+}
+
+function onMethodChange() {
+  const m = document.getElementById('m-method').value;
+  document.getElementById('m-delivery-fields').style.display = m==='delivery'?'block':'none';
+  calcTotal();
+}
+
+function onRecvChange() {
+  document.getElementById('m-recv-fields').style.display = document.getElementById('m-recv-type').value==='other'?'block':'none';
+}
+
+function addItemRow(existing=null) {
+  const list = document.getElementById('m-items-list');
+  const idx = list.children.length;
+  const div = document.createElement('div');
+  div.className = 'cart-row-form';
+  div.dataset.idx = idx;
+
+  // Menu select
+  const menuSel = document.createElement('select');
+  menuSel.style.cssText = 'flex:2;padding:8px 10px;border:1.5px solid var(--light-gray);border-radius:8px;font-family:inherit;font-size:13px;';
+  menuSel.innerHTML = '<option value="">— Pilih menu —</option>' + ALL_MENUS.map(m=>`<option value="${m.name}">${m.name}</option>`).join('');
+  menuSel.onchange = () => { updateVariantSelect(div); calcTotal(); };
+
+  // Variant select
+  const varSel = document.createElement('select');
+  varSel.style.cssText = 'flex:1.5;padding:8px 10px;border:1.5px solid var(--light-gray);border-radius:8px;font-family:inherit;font-size:13px;';
+  varSel.innerHTML = '<option value="">Varian</option>';
+  varSel.onchange = calcTotal;
+
+  // Qty
+  const qtyInput = document.createElement('input');
+  qtyInput.type='number'; qtyInput.min='1'; qtyInput.value='1';
+  qtyInput.style.cssText='width:52px;padding:8px 6px;border:1.5px solid var(--light-gray);border-radius:8px;font-family:inherit;font-size:13px;text-align:center;';
+  qtyInput.oninput = calcTotal;
+
+  // Remove
+  const rmBtn = document.createElement('button');
+  rmBtn.className='rm-btn'; rmBtn.textContent='−';
+  rmBtn.onclick = () => { div.remove(); calcTotal(); };
+
+  div.appendChild(menuSel);
+  div.appendChild(varSel);
+  div.appendChild(qtyInput);
+  div.appendChild(rmBtn);
+  list.appendChild(div);
+
+  if (existing) {
+    menuSel.value = existing.name||'';
+    updateVariantSelect(div);
+    // Set variant after populating
+    setTimeout(() => {
+      const vs = div.querySelector('select:nth-child(2)');
+      if (existing.variant && vs) {
+        const opt = [...vs.options].find(o => o.value.startsWith(existing.variant));
+        if (opt) vs.value = opt.value;
+      }
+      if (qtyInput) qtyInput.value = existing.qty||1;
+      calcTotal();
+    }, 10);
+  }
+}
+
+function updateVariantSelect(row) {
+  const menuSel = row.querySelector('select:first-child');
+  const varSel = row.querySelector('select:nth-child(2)');
+  const menuName = menuSel.value;
+  const menu = ALL_MENUS.find(m=>m.name===menuName);
+  varSel.innerHTML = '';
+  if (!menu) { varSel.innerHTML='<option value="">Varian</option>'; return; }
+  menu.variants.forEach(v => {
+    const [label,price] = v.split('|');
+    const opt = document.createElement('option');
+    opt.value = v;
+    opt.textContent = label ? `${label} — ${price} LE` : `${price} LE`;
+    varSel.appendChild(opt);
+  });
+}
+
+function calcTotal() {
+  const rows = document.getElementById('m-items-list').querySelectorAll('.cart-row-form');
+  let subtotal = 0;
+  rows.forEach(row => {
+    const varSel = row.querySelector('select:nth-child(2)');
+    const qty = parseInt(row.querySelector('input[type=number]')?.value)||1;
+    if (varSel?.value) {
+      const price = parseInt(varSel.value.split('|')[1])||0;
+      subtotal += price * qty;
+    }
+  });
+  const method = document.getElementById('m-method').value;
+  const areaVal = document.getElementById('m-area').value;
+  const ongkir = method==='delivery' && areaVal ? parseInt(areaVal.split('|')[1])||0 : 0;
+  document.getElementById('m-subtotal').textContent = subtotal + ' LE';
+  document.getElementById('m-ongkir').textContent = ongkir + ' LE';
+  document.getElementById('m-total').textContent = (subtotal+ongkir) + ' LE';
+}
+
+async function saveOrder() {
+  const name = document.getElementById('m-name').value.trim();
+  const date = document.getElementById('m-date').value;
+  const method = document.getElementById('m-method').value;
+  if (!name || !date) { alert('Isi nama dan tanggal!'); return; }
+
+  const rows = document.getElementById('m-items-list').querySelectorAll('.cart-row-form');
+  const items = [];
+  rows.forEach(row => {
+    const menuName = row.querySelector('select:first-child').value;
+    const varSel = row.querySelector('select:nth-child(2)');
+    const qty = parseInt(row.querySelector('input[type=number]')?.value)||1;
+    if (menuName && varSel?.value) {
+      const [varLabel,price] = varSel.value.split('|');
+      items.push({name:menuName, variant:varLabel||null, qty, price:parseInt(price)||0});
+    }
+  });
+  if (!items.length) { alert('Tambah minimal 1 item!'); return; }
+
+  const areaVal = document.getElementById('m-area').value;
+  const area = method==='delivery' && areaVal ? areaVal.split('|')[0] : null;
+  const ongkir = method==='delivery' && areaVal ? parseInt(areaVal.split('|')[1])||0 : 0;
+  const subtotal = items.reduce((s,i)=>s+i.price*i.qty,0);
+  const recvType = document.getElementById('m-recv-type').value;
+
+  const payload = {
+    customer_name: name,
+    delivery_date: date,
+    method,
+    area,
+    address: document.getElementById('m-address').value.trim()||null,
+    maps_link: document.getElementById('m-maps').value.trim()||null,
+    recipient_name: recvType==='other' ? document.getElementById('m-recv-name').value.trim()||null : null,
+    recipient_wa: recvType==='other' ? document.getElementById('m-recv-wa').value.trim()||null : null,
+    items,
+    subtotal,
+    delivery_fee: ongkir,
+    total: subtotal+ongkir,
+    notes: document.getElementById('m-notes').value.trim()||null,
+    status_production: editingOrderId ? undefined : 'pending',
+    status_delivery: editingOrderId ? undefined : 'pending',
+  };
+  if (editingOrderId) delete payload.status_production, delete payload.status_delivery;
+
+  const url = editingOrderId ? `${SUPA_URL}/rest/v1/orders?id=eq.${editingOrderId}` : `${SUPA_URL}/rest/v1/orders`;
+  const method2 = editingOrderId ? 'PATCH' : 'POST';
+  const res = await fetch(url, {
+    method: method2,
+    headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body: JSON.stringify(payload)
+  });
+  if (res.ok) {
+    closeModal('order-modal');
+    await loadAll();
+  } else { alert('Gagal menyimpan. Coba lagi.'); }
+}
+
+// ── ARCHIVE ──
+function populateMonthFilter() {
+  const sel = document.getElementById('arc-month');
+  const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = new Date();
+  for (let i=0; i<12; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const opt = document.createElement('option');
+    opt.value = val; opt.textContent = `${months[d.getMonth()]} ${d.getFullYear()}`;
+    sel.appendChild(opt);
+  }
+}
+
+async function loadArchive() {
+  const from = document.getElementById('arc-from').value;
+  const to = document.getElementById('arc-to').value;
+  const search = document.getElementById('arc-search').value.trim().toLowerCase();
+  const month = document.getElementById('arc-month').value;
+
+  let url = `${SUPA_URL}/rest/v1/orders?select=*&order=delivery_date.desc,created_at.desc`;
+  if (month) { url += `&delivery_date=gte.${month}-01&delivery_date=lte.${month}-31`; }
+  else if (from && to) { url += `&delivery_date=gte.${from}&delivery_date=lte.${to}`; }
+  else if (from) { url += `&delivery_date=gte.${from}`; }
+
+  document.getElementById('archive-content').innerHTML = '<div class="loading"><div class="spinner"></div>Memuat...</div>';
+  const res = await fetch(url, { headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`} });
+  let data = await res.json();
+  if (search) data = data.filter(o => (o.customer_name||'').toLowerCase().includes(search));
+
+  if (!data.length) { document.getElementById('archive-content').innerHTML = '<div class="empty"><div class="em">🔍</div>Tidak ada hasil</div>'; document.getElementById('arc-monthly-summary').style.display='none'; return; }
+
+  // Monthly summary if month filter
+  if (month) {
+    const totalOmzet = data.reduce((s,o)=>s+o.total,0);
+    const totalOngkir = data.reduce((s,o)=>s+(o.delivery_fee||0),0);
+    const catOmzet = {};
+    data.forEach(o=>(o.items||[]).forEach(item=>{
+      let cat='Lainnya';
+      for(const[c,items] of Object.entries(MENU_CATS)){if(items.some(m=>item.name.startsWith(m))){cat=c;break;}}
+      catOmzet[cat]=(catOmzet[cat]||0)+item.price*item.qty;
+    }));
+    catOmzet['Delivery Fee']=totalOngkir;
+    const ms = document.getElementById('arc-monthly-summary');
+    ms.style.display='block';
+    ms.innerHTML = `<div class="sec-hdr" style="margin-top:0"><span class="sec-title" style="font-size:18px">Rekap Bulanan</span></div>
+    <div class="monthly-grid">
+      <div class="scard navy"><div class="slabel">Total Omzet</div><div class="sval">${totalOmzet} LE</div></div>
+      <div class="scard"><div class="slabel">Total Order</div><div class="sval">${data.length}</div></div>
+      <div class="scard"><div class="slabel">Delivery</div><div class="sval">${data.filter(o=>o.method==='delivery').length}</div></div>
+      <div class="scard"><div class="slabel">Pickup</div><div class="sval">${data.filter(o=>o.method==='pickup').length}</div></div>
+      ${Object.entries(catOmzet).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="ocard"><div class="ocard-label">${c}</div><div class="ocard-val">${v} LE</div></div>`).join('')}
+    </div>`;
+  } else { document.getElementById('arc-monthly-summary').style.display='none'; }
+
+  document.getElementById('archive-content').innerHTML = `<div class="order-cards" style="border:1px solid var(--light-gray);border-radius:12px;overflow:hidden">${data.map(o=>buildCard(o)).join('')}</div>`;
+}
+
+function resetArchive() {
+  document.getElementById('arc-from').value='';
+  document.getElementById('arc-to').value='';
+  document.getElementById('arc-search').value='';
+  document.getElementById('arc-month').value='';
+  document.getElementById('archive-content').innerHTML='<div class="empty"><div class="em">🗂️</div>Gunakan filter di atas untuk mencari pesanan</div>';
+  document.getElementById('arc-monthly-summary').style.display='none';
+}
+
+// ── LIBUR ──
+async function loadLibur() {
+  try {
+    const res = await fetch(`${SUPA_URL}/rest/v1/holidays?select=*&order=start_date.asc`, {
+      headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`}
+    });
+    const data = await res.json();
+    if (!Array.isArray(data) || (data.length && data[0].code)) {
+      document.getElementById('libur-list').innerHTML = '<div style="font-size:13px;color:#aaa">Jalankan SQL setup tabel holidays dulu (lihat catatan di bawah halaman).</div>';
+      return;
+    }
+    if (!data.length) { document.getElementById('libur-list').innerHTML = '<div class="empty"><div class="em">📅</div>Belum ada libur khusus</div>'; return; }
+    document.getElementById('libur-list').innerHTML = `<div class="libur-card">${data.map(h=>`
+      <div class="libur-item">
+        <div>
+          <div class="libur-name">${h.name||'Libur Khusus'}</div>
+          <div class="libur-dates">${fShort(h.start_date)}${h.end_date&&h.end_date!==h.start_date?' s/d '+fShort(h.end_date):''}</div>
+        </div>
+        <button class="del-libur-btn" onclick="deleteLibur('${h.id}')">Hapus</button>
+      </div>`).join('')}</div>`;
+  } catch(e) {
+    document.getElementById('libur-list').innerHTML = '<div style="font-size:13px;color:#aaa">Tabel holidays belum dibuat. Jalankan SQL setup.</div>';
+  }
+}
+
+function openAddLibur() {
+  document.getElementById('l-name').value='';
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('l-start').value=today;
+  document.getElementById('l-end').value=today;
+  openModal('libur-modal');
+}
+
+async function saveLibur() {
+  const name = document.getElementById('l-name').value.trim();
+  const start = document.getElementById('l-start').value;
+  const end = document.getElementById('l-end').value || start;
+  if (!start) { alert('Pilih tanggal mulai!'); return; }
+  const res = await fetch(`${SUPA_URL}/rest/v1/holidays`, {
+    method:'POST',
+    headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body: JSON.stringify({name:name||'Libur Khusus', start_date:start, end_date:end})
+  });
+  if (res.ok) { closeModal('libur-modal'); loadLibur(); }
+  else { alert('Gagal menyimpan. Coba lagi.'); }
+}
+
+async function deleteLibur(id) {
+  if (!confirm('Hapus hari libur ini?')) return;
+  await fetch(`${SUPA_URL}/rest/v1/holidays?id=eq.${id}`, {
+    method:'DELETE',
+    headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`}
+  });
+  loadLibur();
+}
+
+// ── MODAL HELPERS ──
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+// ── PANEL ──
+function switchPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tnb').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── HELPERS ──
+function formatDisplayDate(dt) {
+  const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+function fShort(d) {
+  const dt=new Date(d+'T00:00:00');
+  const m=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return `${dt.getDate()} ${m[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+function fTime(ts) {
+  if(!ts) return '';
+  return new Date(ts).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+function esc(s) { return (s||'').replace(/'/g,"\\'"); }
+
+init();
+
+
+// ═══════════════════════════════════════
+// SURVEY — Kirim link ke customer
+// ═══════════════════════════════════════
+const SURVEY_URL = 'https://tally.so/r/aQlLjb';
+const SURVEY_MSG = (name) =>
+  `Halo ${name}! 🐱\n\nTerima kasih sudah order Meowchi hari ini!\n\nBoleh bantu kami berkembang dengan isi survey singkat (2 menit)?\n\n👉 ${SURVEY_URL}\n\nFeedbackmu sangat berarti untuk Meowchi. Terima kasih banyak! 🙏`;
+
+function renderSurvey() {
+  const orders = getFiltered();
+  const withWA = orders.filter(o => o.customer_wa);
+  const withoutWA = orders.filter(o => !o.customer_wa);
+
+  document.getElementById('survey-badge').textContent = withWA.length + ' dengan WA';
+
+  // Check if past 21.00
+  const now = new Date();
+  const isPast9PM = now.getHours() >= 21;
+  const banner = document.getElementById('survey-night-banner');
+  if (banner) banner.style.display = isPast9PM ? 'block' : 'none';
+
+  // Show survey nav btn after 21.00
+  const navBtn = document.getElementById('survey-nav-btn');
+  if (navBtn) navBtn.style.display = isPast9PM && withWA.length > 0 ? 'inline-flex' : 'none';
+
+  if (!orders.length) {
+    document.getElementById('survey-list').innerHTML = '<div class="empty"><div class="em">📋</div>Tidak ada pesanan pada tanggal ini</div>';
+    return;
+  }
+
+  let html = '';
+
+  if (withWA.length > 0) {
+    html += `<div style="margin-bottom:20px">
+      <div class="sec-hdr" style="margin-top:0">
+        <span class="sec-title" style="font-size:18px">Siap Kirim (${withWA.length})</span>
+        <button class="nbtn primary" onclick="sendAllSurvey()">📤 Kirim Semua Serentak</button>
+      </div>
+      <div class="order-cards" style="border:1px solid var(--light-gray);border-radius:12px;overflow:hidden">`;
+    withWA.forEach(o => {
+      html += `<div class="ocard-item" id="sc-${o.id}">
+        <div class="oc-top">
+          <div>
+            <div class="oc-name">${o.customer_name}</div>
+            <div class="oc-meta">📱 ${o.customer_wa} · ${o.method==='delivery'?'🚚 '+o.area:'🏠 Pickup'}</div>
+          </div>
+          <span class="sbadge" id="ss-${o.id}" style="background:#fff3cd;color:#856404">⏳ Belum</span>
+        </div>
+        <div class="oc-actions">
+          <button class="abtn" onclick="sendSurveyOne('${o.id}','${o.customer_wa}','${(o.customer_name||'').replace(/'/g,"\'")}')">📤 Kirim Survey</button>
+        </div>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (withoutWA.length > 0) {
+    html += `<div>
+      <div class="sec-hdr" style="margin-top:0">
+        <span class="sec-title" style="font-size:18px;color:#aaa">Tanpa Nomor WA (${withoutWA.length})</span>
+      </div>
+      <div class="order-cards" style="border:1px solid var(--light-gray);border-radius:12px;overflow:hidden;opacity:0.6">`;
+    withoutWA.forEach(o => {
+      html += `<div class="ocard-item">
+        <div class="oc-name">${o.customer_name}</div>
+        <div class="oc-meta" style="margin-top:4px">Nomor WA tidak tersedia</div>
+      </div>`;
+    });
+    html += `</div>
+      <p style="font-size:12px;color:#aaa;margin-top:8px;padding:0 4px">Nomor WA mulai dikumpulkan di website order terbaru. Customer lama tidak akan tercatat.</p>
+    </div>`;
+  }
+
+  document.getElementById('survey-list').innerHTML = html;
+}
+
+function sendSurveyOne(id, wa, name) {
+  const msg = SURVEY_MSG(name);
+  // Format WA number
+  let num = wa.replace(/[^0-9]/g, '');
+  if (num.startsWith('0')) num = '62' + num.substring(1);
+  window.open('https://wa.me/' + num + '?text=' + encodeURIComponent(msg), '_blank');
+  // Mark as sent
+  const badge = document.getElementById('ss-' + id);
+  if (badge) { badge.textContent = '✓ Terkirim'; badge.style.background = '#d4edda'; badge.style.color = '#155724'; }
+}
+
+async function sendAllSurvey() {
+  const orders = getFiltered().filter(o => o.customer_wa);
+  if (!orders.length) return;
+  if (!confirm(`Kirim link survey ke ${orders.length} customer sekarang?
+
+WhatsApp akan terbuka satu per satu.`)) return;
+
+  for (let i = 0; i < orders.length; i++) {
+    const o = orders[i];
+    await new Promise(r => setTimeout(r, i === 0 ? 0 : 1500));
+    sendSurveyOne(o.id, o.customer_wa, o.customer_name);
+  }
+}
+
+function openSurveyPanel() {
+  // Switch to survey tab
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tnb').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-survey').classList.add('active');
+  document.getElementById('survey-tab').classList.add('active');
+  renderSurvey();
+}
+
+// Check 21.00 every minute to show survey notification
+setInterval(() => {
+  const now = new Date();
+  const navBtn = document.getElementById('survey-nav-btn');
+  if (navBtn && now.getHours() === 21 && now.getMinutes() === 0) {
+    navBtn.style.display = 'inline-flex';
+    navBtn.style.background = '#e6b800';
+    navBtn.style.color = '#000';
+    navBtn.textContent = '⭐ Kirim Survey Sekarang!';
+  }
+}, 60000);
+// ═══════════════════════════════════════
+// ═══════════════════════════════════════
+// THERMAL PRINTER — ESC/POS Web Bluetooth
+// ═══════════════════════════════════════
+let btDevice = null;
+let btChar = null;
+let isConnected = false;
+
+// ESC/POS constants
+const ESC = 0x1B;
+const GS  = 0x1D;
+const INIT         = [ESC, 0x40];
+const ALIGN_LEFT   = [ESC, 0x61, 0x00];
+const ALIGN_CENTER = [ESC, 0x61, 0x01];
+const ALIGN_RIGHT  = [ESC, 0x61, 0x02];
+const BOLD_ON      = [ESC, 0x45, 0x01];
+const BOLD_OFF     = [ESC, 0x45, 0x00];
+const FEED_2       = [ESC, 0x64, 0x02];
+const FEED_4       = [ESC, 0x64, 0x04];
+const CUT          = [GS,  0x56, 0x41, 0x10];
+const PAPER_WIDTH  = 32; // chars for 58mm paper
+
+function padEnd(str, len) {
+  const s = String(str);
+  return s.length >= len ? s.substring(0, len) : s + ' '.repeat(len - s.length);
+}
+function padStart(str, len) {
+  const s = String(str);
+  return s.length >= len ? s.substring(0, len) : ' '.repeat(len - s.length) + s;
+}
+function divider() { return '-'.repeat(PAPER_WIDTH) + '\n'; }
+function centerText(text) {
+  const pad = Math.max(0, Math.floor((PAPER_WIDTH - text.length) / 2));
+  return ' '.repeat(pad) + text;
+}
+
+function buildReceipt(order) {
+  let lines = [];
+  const enc = new TextEncoder();
+
+  const push = (bytes) => lines.push(...bytes);
+  const text = (str) => lines.push(...enc.encode(str + '\n'));
+
+  push(INIT);
+  push(ALIGN_CENTER);
+  push(BOLD_ON);
+  text('MEOWCHI');
+  push(BOLD_OFF);
+  text('delight in every bite');
+  text(divider().trim());
+  push(ALIGN_LEFT);
+
+  // Order info
+  text('Nama  : ' + (order.customer_name || '-'));
+  text('Tgl   : ' + fShort(order.delivery_date));
+
+  if (order.method === 'delivery') {
+    text('Metode: Delivery');
+    text('Area  : ' + (order.area || '-'));
+    const addr = (order.address || '-');
+    // Word wrap address at 24 chars
+    const addrLines = [];
+    for (let i = 0; i < addr.length; i += 24) addrLines.push(addr.substring(i, i+24));
+    text('Alamat: ' + addrLines[0]);
+    addrLines.slice(1).forEach(l => text('        ' + l));
+  } else {
+    text('Metode: Self Pickup');
+  }
+
+  if (order.recipient_name) {
+    text('Penerim: ' + order.recipient_name);
+    if (order.recipient_wa) text('WA Pnrm: ' + order.recipient_wa);
+  }
+
+  text(divider().trim());
+
+  // Items
+  (order.items || []).forEach(item => {
+    const nameStr = item.name + (item.variant ? ' (' + item.variant + ')' : '');
+    const priceStr = (item.price * item.qty) + ' LE';
+    const qtyStr = 'x' + item.qty;
+    // Wrap long names
+    if (nameStr.length > 20) {
+      text(nameStr.substring(0, 24));
+      const leftover = '  ' + qtyStr;
+      text(padEnd(leftover, PAPER_WIDTH - priceStr.length) + priceStr);
+    } else {
+      const left = nameStr + ' ' + qtyStr;
+      text(padEnd(left, PAPER_WIDTH - priceStr.length) + priceStr);
+    }
+  });
+
+  text(divider().trim());
+
+  // Totals
+  const subStr = order.subtotal + ' LE';
+  text(padEnd('Subtotal', PAPER_WIDTH - subStr.length) + subStr);
+  if (order.delivery_fee > 0) {
+    const ongStr = order.delivery_fee + ' LE';
+    text(padEnd('Ongkir', PAPER_WIDTH - ongStr.length) + ongStr);
+  }
+  push(BOLD_ON);
+  const totStr = order.total + ' LE';
+  text(padEnd('TOTAL', PAPER_WIDTH - totStr.length) + totStr);
+  push(BOLD_OFF);
+
+  if (order.notes) {
+    text(divider().trim());
+    text('Catatan: ' + order.notes);
+  }
+
+  text(divider().trim());
+  push(ALIGN_CENTER);
+  text('Terima kasih!');
+  text('hello_meowchi');
+  push(FEED_4);
+  push(CUT);
+
+  return new Uint8Array(lines);
+}
+
+// ── CONNECT PRINTER ──
+async function connectPrinter() {
+  if (!navigator.bluetooth) {
+    alert('Web Bluetooth tidak didukung di browser ini.\nGunakan Chrome di Android atau Chrome desktop.');
+    return;
+  }
+  updateBTStatus('connecting');
+  try {
+    btDevice = await navigator.bluetooth.requestDevice({
+      acceptAllDevices: true,
+      optionalServices: [
+        '000018f0-0000-1000-8000-00805f9b34fb', // common thermal printer
+        '0000ff00-0000-1000-8000-00805f9b34fb',
+        '0000ffe0-0000-1000-8000-00805f9b34fb',
+        '00001101-0000-1000-8000-00805f9b34fb',
+        'e7810a71-73ae-499d-8c15-faa9aef0c3f2', // Xprinter
+        '0000ff01-0000-1000-8000-00805f9b34fb',
+      ]
+    });
+    btDevice.addEventListener('gattserverdisconnected', onDisconnected);
+    const server = await btDevice.gatt.connect();
+    // Try known service UUIDs for Iware/generic thermal printers
+    const serviceUUIDs = [
+      '000018f0-0000-1000-8000-00805f9b34fb',
+      '0000ff00-0000-1000-8000-00805f9b34fb',
+      '0000ffe0-0000-1000-8000-00805f9b34fb',
+      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+    ];
+    let service = null;
+    for (const uuid of serviceUUIDs) {
+      try { service = await server.getPrimaryService(uuid); break; } catch(e) {}
+    }
+    if (!service) {
+      // Try getting all services
+      const services = await server.getPrimaryServices();
+      if (services.length > 0) service = services[0];
+    }
+    if (!service) throw new Error('Service tidak ditemukan');
+
+    const chars = await service.getCharacteristics();
+    // Find writable characteristic
+    btChar = chars.find(c => c.properties.write || c.properties.writeWithoutResponse);
+    if (!btChar) throw new Error('Characteristic tidak ditemukan');
+
+    isConnected = true;
+    updateBTStatus('connected', btDevice.name || 'Printer');
+  } catch(e) {
+    if (e.name !== 'NotFoundError') alert('Gagal connect: ' + e.message);
+    updateBTStatus('disconnected');
+    isConnected = false;
+  }
+}
+
+function onDisconnected() {
+  isConnected = false;
+  btChar = null;
+  updateBTStatus('disconnected');
+}
+
+function updateBTStatus(state, name='Printer') {
+  const dot = document.getElementById('bt-dot');
+  const label = document.getElementById('bt-label');
+  const btn = document.getElementById('bt-btn');
+  if (!dot) return;
+  dot.className = 'bt-dot' + (state==='connected'?' connected':state==='connecting'?' connecting':'');
+  label.textContent = state==='connected' ? name : state==='connecting' ? 'Connecting...' : 'Printer';
+  btn.textContent = state==='connected' ? '✓ Connected' : '🖨️ Connect';
+}
+
+// ── WRITE TO PRINTER ──
+async function writeToPrinter(data) {
+  if (!isConnected || !btChar) throw new Error('Printer tidak terkoneksi');
+  const CHUNK = 512;
+  for (let i = 0; i < data.length; i += CHUNK) {
+    const chunk = data.slice(i, i + CHUNK);
+    if (btChar.properties.writeWithoutResponse) {
+      await btChar.writeValueWithoutResponse(chunk);
+    } else {
+      await btChar.writeValue(chunk);
+    }
+    await new Promise(r => setTimeout(r, 80));
+  }
+}
+
+// ── PRINT SINGLE ──
+async function printSingle(id) {
+  const order = allOrders.find(o => o.id === id);
+  if (!order) return;
+  if (!isConnected) {
+    const go = confirm('Printer belum terkoneksi. Connect sekarang?');
+    if (go) await connectPrinter();
+    if (!isConnected) return;
+  }
+  try {
+    const receipt = buildReceipt(order);
+    await writeToPrinter(receipt);
+    showToast('✓ Invoice tercetak!');
+  } catch(e) {
+    alert('Gagal mencetak: ' + e.message);
+  }
+}
+
+// ── PRINT ALL / PRINT AREA ──
+async function printAll(mode) {
+  let orders = getFiltered();
+  if (mode === 'delivery') orders = orders.filter(o => o.method === 'delivery');
+  if (!orders.length) { alert('Tidak ada pesanan untuk dicetak.'); return; }
+  await startPrintQueue(orders);
+}
+
+async function printArea(area) {
+  const orders = getFiltered().filter(o => o.method === 'delivery' && o.area === area);
+  if (!orders.length) { alert('Tidak ada pesanan di area ' + area); return; }
+  await startPrintQueue(orders, 'Area ' + area);
+}
+
+async function startPrintQueue(orders, label='') {
+  if (!isConnected) {
+    const go = confirm('Printer belum terkoneksi. Connect sekarang?');
+    if (go) await connectPrinter();
+    if (!isConnected) return;
+  }
+
+  // Build queue UI
+  document.getElementById('print-modal-title').textContent = '🖨️ Cetak Invoice ' + (label || '(' + orders.length + ' pesanan)');
+  const pqList = document.getElementById('pq-list');
+  pqList.innerHTML = orders.map((o, i) =>
+    `<div class="pq-item" id="pq-${o.id}">
+      <span>${o.customer_name} ${o.method==='delivery'?'· '+o.area:''}</span>
+      <span class="pq-status pq-wait" id="pqs-${o.id}">${i===0?'🔄 Antrian':'⏳ Menunggu'}</span>
+    </div>`
+  ).join('');
+  document.getElementById('pq-bar').style.width = '0%';
+  document.getElementById('pq-info').textContent = `0 / ${orders.length} selesai`;
+  openModal('print-modal');
+
+  let done = 0;
+  for (const order of orders) {
+    const statusEl = document.getElementById('pqs-' + order.id);
+    if (statusEl) { statusEl.textContent = '🖨️ Mencetak'; statusEl.className = 'pq-status pq-printing'; }
+    try {
+      await writeToPrinter(buildReceipt(order));
+      if (statusEl) { statusEl.textContent = '✓ Selesai'; statusEl.className = 'pq-status pq-done'; }
+      done++;
+      document.getElementById('pq-bar').style.width = Math.round((done/orders.length)*100) + '%';
+      document.getElementById('pq-info').textContent = `${done} / ${orders.length} selesai`;
+      await new Promise(r => setTimeout(r, 600)); // gap antar print
+    } catch(e) {
+      if (statusEl) { statusEl.textContent = '✗ Gagal'; statusEl.className = 'pq-status pq-fail'; }
+    }
+  }
+  document.getElementById('pq-info').textContent = done === orders.length
+    ? `✓ Semua ${done} invoice berhasil dicetak!`
+    : `${done} berhasil, ${orders.length - done} gagal`;
+}
+
+function showToast(msg) {
+  // reuse existing or create simple toast
+  let t = document.getElementById('dash-toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'dash-toast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:white;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:999;transition:transform 0.3s;pointer-events:none;white-space:nowrap;';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  setTimeout(() => { t.style.transform = 'translateX(-50%) translateY(80px)'; }, 2500);
+}
+// ═══════════════════════════════════════
+</script>
+
+<!-- PRINT QUEUE MODAL -->
+<div class="modal-overlay" id="print-modal">
+  <div class="modal-box" style="max-width:420px">
+    <div class="mhdr">
+      <div class="mtitle" id="print-modal-title">🖨️ Mencetak Invoice</div>
+      <button class="mclose" onclick="closeModal('print-modal')">✕</button>
+    </div>
+    <div class="mbody">
+      <div class="pq-progress"><div class="pq-bar" id="pq-bar" style="width:0%"></div></div>
+      <div style="font-size:12px;color:#888;margin:8px 0 12px;text-align:center" id="pq-info">Menunggu...</div>
+      <div id="pq-list"></div>
+    </div>
+    <div class="mfooter">
+      <button class="mcbtn" onclick="closeModal('print-modal')">Tutup</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>
